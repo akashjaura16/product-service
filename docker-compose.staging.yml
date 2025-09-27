@@ -1,0 +1,5 @@
+services:
+  product-service:
+    image: ${IMAGE:-product-service:latest}
+    ports:
+      - "3000:3000" 
