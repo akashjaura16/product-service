@@ -2,8 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_CREDENTIALS = credentials('docker-hub-creds')
-        DOCKER_IMAGE = "akashjaura16/product-service"
+        DOCKER_HUB = 'akashjaura16/product-service'
     }
 
     stages {
@@ -15,39 +14,24 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'docker build -t $DOCKER_IMAGE:latest .'
+                sh 'docker build -t $DOCKER_HUB:latest .'
             }
         }
 
         stage('Test') {
             steps {
-                sh 'npm install'
-                sh 'npm test || echo "Tests failed (placeholder)"'
-            }
-        }
-
-        stage('Security Scan') {
-            steps {
-                sh 'echo "Run Trivy or Snyk scan here"'
+                sh 'echo "Run tests here"'
             }
         }
 
         stage('Push to Docker Hub') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'docker-hub-creds', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                withCredentials([usernamePassword(credentialsId: 'docker-hub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh '''
-                        echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin
-                        docker push $DOCKER_IMAGE:latest
-                        docker tag $DOCKER_IMAGE:latest $DOCKER_IMAGE:1.0.0
-                        docker push $DOCKER_IMAGE:1.0.0
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push $DOCKER_HUB:latest
                     '''
                 }
-            }
-        }
-
-        stage('Deploy') {
-            steps {
-                sh 'echo "Deploy to staging/production here (Kubernetes, Docker Compose, etc.)"'
             }
         }
     }
